@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>E-Commerce Mini</title>
+</head>
+<body>
+  <h1>Daftar Produk</h1>
+
+  <form id="formTambah">
+    <input id="nama" placeholder="Nama produk"><br><br>
+    <input id="harga" placeholder="Harga"><br><br>
+    <textarea id="deskripsi" placeholder="Deskripsi"></textarea><br><br>
+    <button type="submit">Tambah Produk</button>
+  </form>
+
+  <hr>
+
+  <div id="listProduk"></div>
+
+<script>
+async function loadProduk() {
+  const res = await fetch("/api/produk");
+  const data = await res.json();
+  let html = "";
+
+  data.forEach(p => {
+    html += `
+      <p><b>${p.nama}</b> - Rp ${p.harga}<br>
+      ${p.deskripsi}<br>
+      <button onclick="hapus(${p.id})">Hapus</button>
+      </p><hr>`;
+  });
+
+  document.getElementById("listProduk").innerHTML = html;
+}
+
+document.getElementById("formTambah").onsubmit = async e => {
+  e.preventDefault();
+  await fetch("/api/produk", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      nama: nama.value,
+      harga: harga.value,
+      deskripsi: deskripsi.value
+    })
+  });
+  loadProduk();
+};
+
+async function hapus(id) {
+  await fetch(`/api/produk/${id}`, { method: "DELETE" });
+  loadProduk();
+}
+
+loadProduk();
+</script>
+</body>
+</html>
